@@ -1,10 +1,12 @@
 # Self-Supervised Learning for DNA Sequence Classification
 
-Pretrain a convolutional neural network (CNN) encoder with masked reconstruction, freeze it, then train a multilayer perceptron (MLP) head to classify human, mouse, fly and worm sequences.
+[中文](README.md) · [Results](#results) · [Debugging notes](#post-mortem-why-the-classification-head-stayed-near-chance)
 
-[中文](README.md)
+I ran a four-class experiment on 3,051 simulated DNA sequences. The first classifier reached **23.57%** validation accuracy, close to the 25% chance level. Logistic regression reached **43.89%** on the same features. That gap led me back to the training process for the classification head.
 
-This is a small representation-learning experiment with training logs, feature plots and debugging notes from an earlier chance-level classifier. Results come from a single run; repeated experiments across random seeds have not been performed.
+After the changes, one run reached **68.25%** validation accuracy. I haven't repeated the experiment across random seeds or measured performance on real samples. The results apply only to this simulated dataset.
+
+The repository includes the PyTorch code, training logs, feature plots and debugging notes.
 
 ## Results
 
@@ -16,7 +18,7 @@ This is a small representation-learning experiment with training logs, feature p
 | | Precision / recall / F1 | 0.6822 / 0.6871 / 0.6830 |
 | | Four-class chance baseline | 0.2500 |
 
-Validation accuracy rises from 0.319 at epoch 1 to 0.597 at epoch 25 and 0.683 at epoch 48. An earlier version reached only 0.2357. The fixes are described below.
+Validation accuracy reached 31.9% at epoch 1, 59.7% at epoch 25 and 68.3% at epoch 48. The [debugging notes](#post-mortem-why-the-classification-head-stayed-near-chance) compare the earlier and later runs.
 
 ![Masked-reconstruction training and validation loss](docs/figures/fig2_pretraining_loss.png)
 ![Four-species classification metrics](docs/figures/fig3_classification_metrics.png)
@@ -127,9 +129,9 @@ Frozen features are now extracted and cached once instead of recomputing the CNN
 
 ## Data
 
-Fragments contain only A, C, G and T, each 750 base pairs long.
+All records in the four files under `data/` are labelled `simulated`. The table groups them by the class labels used in the experiment.
 
-| Species | Sequences |
+| Class label | Simulated sequences |
 |---|---|
 | human | 755 |
 | mouse | 763 |
